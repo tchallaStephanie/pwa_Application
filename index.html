@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First app PWA</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #0f172a;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #f8fafc;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+        }
+
+        .actions {
+            display: grid;
+            gap: 12px;
+        }
+
+        button {
+            position: relative;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+        }
+
+        /* Bouton Sauvegarder */
+        .btn-save {
+            background: #4f46e5;
+            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.39);
+        }
+        .btn-save:hover {
+            background: #6366f1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
+        }
+
+        /* Bouton Lire */
+        .btn-read {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-read:hover {
+            background: #334155;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Bouton Supprimer */
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            margin-top: 8px;
+        }
+        .btn-delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Déco minimaliste en bas */
+        .footer-tag {
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Hello Everybody ...!</h2>
+        
+        <div class="actions">
+            <button class="btn-save" onclick="enregistrerNom()">
+                Sauvegarder
+            </button>
+            <button class="btn-read" onclick="lireNom()">
+                Lire les données
+            </button>
+            <button class="btn-delete" onclick="supprimerNom()">
+                Supprimer
+            </button>
+        </div>
+
+        <!-- <div class="footer-tag">PWA Dashboard</div> -->
+    </div>
+
+    <!-- TES SCRIPTS CONSERVÉS -->
+    <script>
+        let request=indexedDB.open("MaBase",1);
+        request.onupgradeneeded=event=>{
+            let db=event.target.result;
+            db.createObjectStore("etudiants",{keyPath:"id"});
+        };
+
+        request.onsuccess=event=>{
+            let db=event.target.result;
+            let transaction=db.transaction("etudiants","readwrite");
+            let store=transaction.objectStore("etudiants");
+            store.add({id:1,nom:"Alice"})
+
+            store.get(1).onsuccess=e =>{
+                console.log(e.target.result);
+            };
+        };
+    </script>
+
+    <script>
+        function enregistrerNom() {
+            localStorage.setItem("nom","TALAKI");
+            alert("✅ Enregistré avec succès !");
+        }
+
+        function lireNom() {
+            const data = localStorage.getItem("nom");
+            alert(data ? "Nom trouvé : " + data : "⚠️ Aucune donnée");
+        }
+
+        function supprimerNom() {
+            localStorage.removeItem("nom");
+            alert("🗑️ Supprimé avec succès")
+        }
+    </script>
+    
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js")
+            .then(()=>console.log("Le service Worker est fonctionnel..."))
+        }
+    </script>
+</body>
+</html>
